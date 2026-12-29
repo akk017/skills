@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "python-standards",
+  "owner": "akaszubski",
+  "repo": "autonomous-dev",
+  "path": "plugins/autonomous-dev/skills/python-standards",
+  "branch": "master",
+  "sha": "03b460c2a5a106bf2594f0f4c857fa6ccb34ca3d",
+  "source": "manual"
+}

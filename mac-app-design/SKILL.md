@@ -5,18 +5,14 @@ description: Design and styling rules for the user's native macOS SwiftUI apps (
 
 # Mac app design (MiniBrain / todo-sys)
 
-Bundled with this skill:
-- `references/DESIGN-SYSTEM-MAC.md` — full token tables, sizes, components, input rules.
-- `references/colors-firefox-dev.json` — source color tokens (OKLCH ramps).
-- `skeleton/` — runnable SwiftPM app: `Theme.swift` (tokens, OKLCH, TagPalette), `Icons.swift` (Lucide loader, `Icon`, `BrandIcon`), `Components.swift` (SidebarRow, SectionHeader, PropertyRow, bare IconButton, TagChip, SearchBar, Hairline), `MainWindow.swift` (3-pane shell), `Resources/Icons/` (41 Lucide SVGs + license + brand glyph). Copy from it instead of re-deriving.
-
-Live reference apps: MiniBrain (`~/Projects/mb/Sources/MiniBrainUI/Library/LibraryTheme.swift`, `Icons.swift`, `LibraryView.swift`, `SearchPage.swift`, `MarkdownEditor.swift`) and todo-sys (`~/projects/todo-sys`). When the doc and live code disagree, the code wins.
+**Full token tables, sizes and component specs:** `~/projects/todo-sys/DESIGN-SYSTEM-MAC.md`.
+**Live code (source of truth when the doc disagrees):** `~/Projects/mb/Sources/MiniBrainUI/Library/LibraryTheme.swift` (Theme, TagPalette, OKLCH), `Icons.swift` (Lucide `Icon`, `MenuBarIcon`), `LibraryView.swift`, `SearchPage.swift`, `Markdown.swift`, `MarkdownEditor.swift`.
 
 ## The one rule: as minimal as possible
 
 The user repeatedly strips chrome. Default to **less**:
 
-- **No shadows.** Not on cards (even on hover), not on dropdowns/suggestion lists, not on buttons. Hover = border/fill change only. 
+- **No shadows.** Not on cards (even on hover), not on dropdowns/suggestion lists, not on buttons. Hover = border/fill change only. (The design doc still lists card and dropdown shadows — that is outdated.)
 - **Icon buttons are bare.** No background fill, no border, no capsule behind an icon button. Just the glyph (`.buttonStyle(.plain)`, `Theme.secondary`, accent when active), a `.contentShape(Rectangle())` hit area and `.help()`. Reveal on hover when it's secondary (e.g. the code-block Copy button).
 - **No confirmation dialogs anywhere.** Destructive actions act immediately and stay recoverable (Delete → Trash; Trash has Put Back / Delete Permanently / Empty Trash).
 - **No helper clutter.** No "Try these examples" blocks or long hint paragraphs under inputs. Show errors inline only when there is one.
@@ -48,6 +44,14 @@ The user repeatedly strips chrome. Default to **less**:
 - Keyboard-complete; app shortcuts never fire while typing in a field; click outside ends editing; ⌘F opens Search.
 - Motion: `.snappy(0.15–0.2)` for state, `.easeOut(0.12)` for focus/hover reveals.
 - Every icon-only control has `.help()`.
+
+## Build setup (new app)
+Template in this skill: `~/.claude/skills/mac-app-design/build-template/` (Makefile + `scripts/`, generalised from `~/Projects/mb`). For a new SwiftPM app:
+- Copy `Makefile` and `scripts/` into the repo and `chmod +x scripts/*.sh`. Set `APP` (= executable product name) and `BUNDLE_ID` at the top of the Makefile. Add `Resources/Info.plist` (`CFBundleExecutable` = `APP`, version `__VERSION__`) and optionally `Resources/AppIcon.icns`.
+- Targets: `make build | run | test | app | dmg | install | clean`. `app` → `dist/$APP.app`: ad-hoc signed, with a build stamp, and SwiftPM `*.bundle` resources copied into `Contents/Resources`. `install` replaces `/Applications/$APP.app` and relaunches it.
+- Resources: load them through a bundle lookup that checks `Bundle.main.resourceURL/<App>_<Target>.bundle` before `Bundle.module`, as in mb's `Icons.swift`. Otherwise the shipped .app crashes on other machines.
+- `CLT_FIX=1` only when Command Line Tools builds fail with a stale `*.private.swiftinterface` or a `SwiftBridging` redefinition error. Leave it off otherwise, because it can break a healthy toolchain.
+- `.gitignore`: `.build/`, `.build-tools/`, `dist/`.
 
 ## Checking your work
 - Render a snapshot (throwaway test: `NSHostingView` → `bitmapImageRepForCachingDisplay` → PNG, force `.aqua` appearance and a `Theme.panel` background) and look at it before saying the UI is done. Delete the snapshot test afterwards.
